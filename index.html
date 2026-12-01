@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Mateo Escape Room · Visualización</title>
+  <meta name="description" content="Una puerta. Dos habitaciones. Un misterio por resolver. Visualización 3D interactiva de un escape room.">
+  <meta name="theme-color" content="#05090a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:title" content="Mateo Escape Room · Visualización">
+  <meta property="og:description" content="Una puerta. Dos habitaciones. Un misterio por resolver.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="gl" aria-label="Escena 3D de Mateo Escape Room"></canvas>
+  <div id="vignette"></div>
+  <div id="burst"></div>
+  <div id="touch-layer"></div>
+  <div id="joystick"><div id="joy-knob"></div></div>
+
+  <!-- HUD de juego -->
+  <div id="hud" hidden>
+    <div class="hud-top">
+      <button id="btn-menu" class="chip" aria-label="Menú">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div id="hud-center">
+        <span id="room-name">El Umbral</span>
+        <span id="timer">00:00</span>
+      </div>
+      <button id="btn-hint" class="chip">Pista</button>
+    </div>
+    <div id="caption" role="status" aria-live="polite"></div>
+    <div id="inventory" aria-label="Inventario"></div>
+    <button id="btn-interact" hidden><span class="ring"></span><span id="interact-label">Interactuar</span></button>
+    <div id="controls-tip"></div>
+  </div>
+
+  <div id="title-card"><div class="tc-sub"></div><div class="tc-name"></div></div>
+  <div id="fade"></div>
+
+  <!-- Carga -->
+  <section id="screen-loading" class="screen show">
+    <div class="load-box">
+      <div class="brand small">MATEO ESCAPE ROOM</div>
+      <div class="load-line"><div id="load-bar"></div></div>
+      <div id="load-text">Despertando el bosque…</div>
+    </div>
+  </section>
+
+  <!-- Bienvenida -->
+  <section id="screen-menu" class="screen">
+    <div class="menu-box">
+      <div class="eyebrow">Visualización 3D interactiva</div>
+      <h1 class="brand"><span>MATEO</span> <span>ESCAPE ROOM</span></h1>
+      <p class="subtitle">Una puerta. Dos habitaciones. Un misterio por resolver.</p>
+      <div class="modes">
+        <button id="btn-player" class="mode primary">
+          <strong>Modo jugador</strong>
+          <span>Vive la experiencia de principio a fin</span>
+        </button>
+        <button id="btn-tester" class="mode">
+          <strong>Modo tester / diseñador</strong>
+          <span>Mapa en vivo, ambiente ajustable y control de acertijos</span>
+        </button>
+      </div>
+      <div class="options">
+        <label class="opt"><span>Calidad</span>
+          <select id="opt-quality"><option value="auto">Automática</option><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option></select>
+        </label>
+        <label class="opt"><input type="checkbox" id="opt-reduced"><span>Efectos reducidos (sin relámpagos)</span></label>
+      </div>
+      <p class="credits">Concepto original: <b>Mateo</b><br>
+        <span>Una prueba de concepto para imaginar su escape room antes de construirlo.</span></p>
+      <p class="tip">Mejor con audífonos y el teléfono en horizontal.</p>
+    </div>
+  </section>
+
+  <!-- Pausa -->
+  <section id="screen-pause" class="screen">
+    <div class="panel-box">
+      <h2>Pausa</h2>
+      <button id="btn-resume" class="btn primary">Reanudar</button>
+      <button id="btn-restart" class="btn">Reiniciar partida</button>
+      <div class="options col">
+        <label class="opt"><span>Calidad</span>
+          <select id="opt-quality2"><option value="auto">Automática</option><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option></select>
+        </label>
+        <label class="opt"><input type="checkbox" id="opt-reduced2"><span>Efectos reducidos (sin relámpagos)</span></label>
+        <label class="opt"><span>Volumen</span><input type="range" id="opt-volume" min="0" max="1" step="0.05" value="0.8"></label>
+      </div>
+      <button id="btn-quit" class="btn ghost">Salir al inicio</button>
+    </div>
+  </section>
+
+  <!-- Victoria -->
+  <section id="screen-victory" class="screen">
+    <div class="menu-box">
+      <div class="eyebrow">Fin del recorrido</div>
+      <h1 class="brand mid">Has escapado del bosque.</h1>
+      <p class="subtitle">Esto es solo el comienzo.</p>
+      <div class="stats">
+        <div><b id="st-time">00:00</b><span>Tiempo total</span></div>
+        <div><b id="st-puzzles">2 / 2</b><span>Acertijos resueltos</span></div>
+        <div><b id="st-hints">0</b><span>Pistas usadas</span></div>
+      </div>
+      <div class="modes row">
+        <button id="btn-again" class="mode primary"><strong>Jugar de nuevo</strong></button>
+        <button id="btn-home" class="mode"><strong>Volver al inicio</strong></button>
+      </div>
+      <p class="credits">Concepto original: <b>Mateo</b><br>
+        <span>Mateo Escape Room · Visualización</span></p>
+    </div>
+  </section>
+
+  <!-- Sin WebGL -->
+  <section id="screen-nowebgl" class="screen">
+    <div class="panel-box">
+      <h2>No pudimos abrir el bosque</h2>
+      <p>Este dispositivo o navegador no tiene WebGL disponible, y la experiencia 3D lo necesita.</p>
+      <p>Prueba con Chrome o Safari actualizados, o abre el enlace en otro teléfono o computador.</p>
+    </div>
+  </section>
+
+  <aside id="tester" hidden></aside>
+  <div id="rotate-hint" hidden>Gira el teléfono para jugar en horizontal <button id="rotate-ok" aria-label="Cerrar">✕</button></div>
+
+  <noscript><div class="screen show"><div class="panel-box"><h2>Activa JavaScript</h2><p>Mateo Escape Room necesita JavaScript para funcionar.</p></div></div></noscript>
+  <script type="module" src="js/main.js"></script>
+  <script nomodule>document.getElementById('screen-loading').classList.remove('show');document.getElementById('screen-nowebgl').classList.add('show');</script>
+</body>
+</html>
